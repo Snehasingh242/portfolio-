@@ -1,128 +1,277 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
 
-<!DOCTYPE html>
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sneha Singh - Java Developer Portfolio</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <title>Sneha Singh - Portfolio Resume</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #1a202c;
+            background: #f7fafc url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill-opacity=".05"%3E%3Ccircle cx="50" cy="50" r="2" fill="%232b6cb0" /%3E%3C/svg%3E') repeat;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            hyphens: none;
+        }
+        h1, h2, h3 {
+            font-family: 'Noto Sans', sans-serif;
+        }
+        .section-card {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .section-card:hover {
+            transform: translateY(-4px);
+            transition: transform 0.3s ease;
+        }
+        .section-title {
+            background: linear-gradient(to right, #2b6cb0, transparent 50%);
+            background-size: 100% 2px;
+            background-repeat: no-repeat;
+            background-position: bottom;
+            transition: transform 0.2s ease-in-out;
+        }
+        .section-title:hover {
+            transform: scale(1.02);
+        }
+        .project-button {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background-color: #e2e8f0;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .project-button:hover {
+            background-color: #2b6cb0;
+            color: white;
+            text-decoration: none;
+        }
+        .icon-fallback {
+            display: inline-flex;
+            align-items: center;
+            margin-right: 8px;
+        }
+        .icon-fallback i {
+            margin-right: 4px;
+        }
+        .icon-fallback .fallback-text {
+            display: none;
+            font-size: 0.8rem;
+        }
+        .icon-fallback i:not(.fa):not(.fas):not(.fab) + .fallback-text {
+            display: inline;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
 </head>
-<body class="bg-gray-50 font-sans">
-    <header class="bg-gradient-to-r from-blue-500 to-purple-600 text-white py-6">
-        <div class="container mx-auto px-4 text-center">
-            <img src="https://via.placeholder.com/150" alt="Sneha Singh" class="mx-auto rounded-full border-4 border-white">
-            <h1 class="text-4xl font-bold mt-4">Sneha Singh</h1>
-            <p class="text-lg">Java Developer | 3+ Years Experience | Building Secure Web Apps</p>
+<body>
+    <header class="bg-gradient-to-r from-indigo-900 to-blue-600 text-white text-center py-10">
+        <h1 class="text-5xl font-bold mb-4">Sneha Singh</h1>
+        <div class="contact-info flex flex-wrap justify-center gap-6 text-base">
+            <span><i class="fas fa-envelope mr-2"></i><a href="mailto:snehasingh05749@gmail.com" class="hover:text-yellow-300 transition-colors">snehasingh05749@gmail.com</a></span>
+            <span><i class="fas fa-phone mr-2"></i>7304624203</span>
+            <span><i class="fas fa-map-marker-alt mr-2"></i>Asalpha, Ghatkopar, Mumbai</span>
         </div>
+        <a href="Sneha_Java_Developer_Updated v2.pdf" download class="mt-6 inline-block bg-yellow-500 text-white font-semibold py-2 px-6 rounded-lg hover:bg-yellow-600 transition-colors">View Resume</a>
     </header>
+    <div class="container max-w-6xl mx-auto px-4 py-10 grid grid-cols-1 sm:grid-cols-3 gap-8">
+        <div class="sm:col-span-2 space-y-8">
+            <section class="section-card bg-white shadow-lg rounded-xl p-8" aria-label="Professional Summary">
+                <h2 class="section-title text-2xl font-bold text-indigo-900 pb-3 mb-4"><i class="fas fa-user mr-2"></i>Professional Summary</h2>
+                <ul class="list-none space-y-3 text-gray-700">
+                    <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>4 years hands-on experience in enterprise banking applications.</li>
+                    <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>Expertise in Java 8, Spring Boot, Hibernate, Spring MVC, Security, REST APIs, MySQL.</li>
+                    <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>Full-stack: Backend services and responsive front-end (HTML, CSS).</li>
+                    <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>Proficient in Exception Handling, Collections, Database optimization.</li>
+                    <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>Skilled in debugging, performance tuning, secure authentication mechanisms.</li>
+                    <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>Committed to continuous learning and industry best practices.</li>
+                </ul>
+            </section>
 
-    <nav class="bg-white shadow sticky top-0">
-        <div class="container mx-auto px-4 flex justify-around py-3">
-            <a href="#about" class="text-gray-700 hover:text-blue-500">About</a>
-            <a href="#skills" class="text-gray-700 hover:text-blue-500">Skills</a>
-            <a href="#projects" class="text-gray-700 hover:text-blue-500">Projects</a>
-            <a href="#experience" class="text-gray-700 hover:text-blue-500">Experience</a>
-            <a href="#contact" class="text-gray-700 hover:text-blue-500">Contact</a>
+            <section class="section-card bg-white shadow-lg rounded-xl p-8" aria-label="Professional Experience">
+                <h2 class="section-title text-2xl font-bold text-indigo-900 pb-3 mb-4"><i class="fas fa-briefcase mr-2"></i>Professional Experience</h2>
+                <div class="space-y-6">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-gray-800">EbixCash</span>
+                        <span class="text-gray-600">Java Developer, Dec 2024 – Present</span>
+                    </div>
+                    <ul class="list-none space-y-2 text-gray-700 ml-4">
+                        <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>Developed secure financial applications, collaborated for scalable, high-availability solutions.</li>
+                    </ul>
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-gray-800">Kotak Mahindra Bank</span>
+                        <span class="text-gray-600">Java Developer, Oct 2022 – Dec 2024</span>
+                    </div>
+                    <ul class="list-none space-y-2 text-gray-700 ml-4">
+                        <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>Built secure, scalable mission-critical banking applications, RESTful services.</li>
+                        <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>Enhanced user interfaces with HTML, CSS for responsive front-end design.</li>
+                    </ul>
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-gray-800">HCL Technologies</span>
+                        <span class="text-gray-600">Java Developer, Aug 2021 – Oct 2022</span>
+                    </div>
+                    <ul class="list-none space-y-2 text-gray-700 ml-4">
+                        <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>Assisted in Java application development, debugging, testing, optimization.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="section-card bg-white shadow-lg rounded-xl p-8" aria-label="Key Projects">
+                <h2 class="section-title text-2xl font-bold text-indigo-900 pb-3 mb-4"><i class="fas fa-project-diagram mr-2"></i>Key Projects</h2>
+                <ul class="list-none space-y-3 text-gray-700">
+                    <li><strong><a href="https://snehasingh002000.github.io/portfolio-/payment-processing-system_index.html" target="_blank" class="project-button">Payment Processing System</a></strong> (May–Aug 2025): Enabled secure, real-time transaction processing for banking clients.</li>
+                    <li><strong><a href="https://snehasingh002000.github.io/portfolio-/financial-dashboard_index.html" target="_blank" class="project-button">Financial Dashboard</a></strong> (Dec 2024–Apr 2025): Provided data visualization for financial metrics and user management.</li>
+                    <li><strong><a href="https://snehasingh002000.github.io/portfolio-/neft-system_index.html" target="_blank" class="project-button">NEFT System</a></strong> (May–Oct 2024): Facilitated secure electronic fund transfers with encrypted communication.</li>
+                    <li><strong><a href="https://snehasingh002000.github.io/portfolio-/alert-monitoring_index.html" target="_blank" class="project-button">Alert Monitoring</a></strong> (Nov 2023–Apr 2024): Delivered real-time event detection and notification for banking operations.</li>
+                    <li><strong><a href="https://snehasingh002000.github.io/portfolio-/cibil-sirs_index.html" target="_blank" class="project-button">CIBIL SIRS</a></strong> (May–Oct 2023): Supported credit score reporting with optimized data retrieval.</li>
+                    <li><strong><a href="https://snehasingh002000.github.io/portfolio-/npa-system_index.html" target="_blank" class="project-button">NPA System</a></strong> (Nov 2022–Apr 2023): Managed non-performing assets with secure data processing.</li>
+                </ul>
+                <h3 class="text-xl font-semibold text-gray-800 mt-4">Roles and Responsibilities:</h3>
+                <ul class="list-none space-y-2 text-gray-700 ml-4">
+                    <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>Designed and developed secure backend services using Java 8, Spring Boot, and Hibernate with JWT authentication.</li>
+                    <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>Built responsive front-end interfaces using HTML and CSS for user-friendly applications.</li>
+                    <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>Optimized MySQL database queries for high-performance data processing and scalability.</li>
+                    <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>Implemented microservices architecture to enhance system modularity and maintainability.</li>
+                    <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>Configured real-time monitoring and notification systems for efficient event handling.</li>
+                    <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>Collaborated with teams to ensure secure, scalable, and high-availability solutions.</li>
+                </ul>
+            </section>
+
+            <section class="section-card bg-white shadow-lg rounded-xl p-8" aria-label="Why Hire Me">
+                <h2 class="section-title text-2xl font-bold text-indigo-900 pb-3 mb-4"><i class="fas fa-star mr-2"></i>Why Hire Me</h2>
+                <ul class="list-none space-y-3 text-gray-700">
+                    <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>Proven expertise in delivering secure, scalable banking applications with a track record of optimizing performance and enhancing user experience.</li>
+                    <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>Full-stack proficiency in Java, Spring Boot, and front-end technologies, ensuring end-to-end development of robust solutions.</li>
+                    <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>Dedicated to continuous learning, adopting industry best practices, and driving innovation in mission-critical systems.</li>
+                </ul>
+            </section>
+
+            <section class="section-card bg-white shadow-lg rounded-xl p-8" aria-label="Education">
+                <h2 class="section-title text-2xl font-bold text-indigo-900 pb-3 mb-4"><i class="fas fa-graduation-cap mr-2"></i>Education</h2>
+                <ul class="list-none space-y-3 text-gray-700">
+                    <li><strong>M.Sc IT – S.P.D.T College</strong> (2021–2023): 82%</li>
+                    <li><strong>B.Sc IT – S.P.D.T College</strong> (2017–2020): 84%</li>
+                    <li><strong>HSC – Terna Eng College</strong> (2015–2017): 57%</li>
+                    <li><strong>SSC – H.B.V.M School</strong> (2014–2015): 65%</li>
+                </ul>
+            </section>
         </div>
-    </nav>
+        <div class="space-y-8">
+            <section class="section-card bg-white shadow-lg rounded-xl p-8" aria-label="Career Objective">
+                <h2 class="section-title text-2xl font-bold text-indigo-900 pb-3 mb-4"><i class="fas fa-flag mr-2"></i>Career Objective</h2>
+                <p class="text-gray-700">Passionate Java Developer with 4 years of experience in the banking and financial domain, specializing in secure, scalable, high-performance technology solutions.</p>
+            </section>
 
-    <main class="container mx-auto px-4 py-8">
-        <!-- About Section -->
-        <section id="about" class="mb-12">
-            <h2 class="text-3xl font-bold text-center mb-6">About Me</h2>
-            <p class="text-lg text-gray-600 text-center">I am a dedicated Java Developer with over 3 years of experience in building secure web applications and backend services. Passionate about coding, problem-solving, and leveraging the latest technologies to deliver efficient solutions.</p>
-        </section>
+            <section class="section-card bg-white shadow-lg rounded-xl p-8" aria-label="Technical Skills">
+                <h2 class="section-title text-2xl font-bold text-indigo-900 pb-3 mb-4"><i class="fas fa-cogs mr-2"></i>Technical Skills</h2>
+                <ul class="list-none space-y-4 text-gray-700">
+                    <li><strong class="font-medium">Languages:</strong>
+                        <ul class="list-none space-y-2 ml-4">
+                            <li><span class="icon-fallback"><i class="fas fa-code"></i>Java 8</span></li>
+                            <li><span class="icon-fallback"><i class="fas fa-code"></i>Core Java</span></li>
+                            <li><span class="icon-fallback"><i class="fas fa-bug"></i>Java Errors</span></li>
+                            <li><span class="icon-fallback"><i class="fas fa-cube"></i>Data Structures</span></li>
+                            <li><span class="icon-fallback"><i class="fas fa-list"></i>Collections</span></li>
+                            <li><span class="icon-fallback"><i class="fas fa-cloud-upload-alt"></i>REST API</span></li>
+                            <li><span class="icon-fallback"><i class="fab fa-html5"></i><span class="fallback-text">HTML</span> HTML</span></li>
+                            <li><span class="icon-fallback"><i class="fab fa-css3-alt"></i><span class="fallback-text">CSS</span> CSS</span></li>
+                        </ul>
+                    </li>
+                    <li><strong class="font-medium">Frameworks:</strong>
+                        <ul class="list-none space-y-2 ml-4">
+                            <li><span class="icon-fallback"><i class="fas fa-cogs"></i>Spring Boot</span></li>
+                            <li><span class="icon-fallback"><i class="fas fa-cogs"></i>Spring MVC</span></li>
+                            <li><span class="icon-fallback"><i class="fas fa-cogs"></i>Spring Data JPA</span></li>
+                            <li><span class="icon-fallback"><i class="fas fa-cogs"></i>Hibernate</span></li>
+                            <li><span class="icon-fallback"><i class="fas fa-shield-alt"></i>Spring Security (JWT)</span></li>
+                        </ul>
+                    </li>
+                    <li><strong class="font-medium">Databases:</strong>
+                        <ul class="list-none space-y-2 ml-4">
+                            <li><span class="icon-fallback"><i class="fas fa-database"></i>MySQL</span></li>
+                        </ul>
+                    </li>
+                    <li><strong class="font-medium">Tools:</strong>
+                        <ul class="list-none space-y-2 ml-4">
+                            <li><span class="icon-fallback"><i class="fas fa-tools"></i>Eclipse</span></li>
+                            <li><span class="icon-fallback"><i class="fas fa-tools"></i>IntelliJ</span></li>
+                            <li><span class="icon-fallback"><i class="fas fa-tools"></i>STS</span></li>
+                            <li><span class="icon-fallback"><i class="fas fa-code"></i>VS Code</span></li>
+                            <li><span class="icon-fallback"><i class="fas fa-terminal"></i>Git Bash</span></li>
+                            <li><span class="icon-fallback"><i class="fas fa-code-branch"></i>Git</span></li>
+                            <li><span class="icon-fallback"><i class="fas fa-tools"></i>Maven</span></li>
+                            <li><span class="icon-fallback"><i class="fas fa-ticket-alt"></i>Jira</span></li>
+                            <li><span class="icon-fallback"><i class="fas fa-cloud-upload-alt"></i>Postman</span></li>
+                        </ul>
+                    </li>
+                    <li><strong class="font-medium">Platforms:</strong>
+                        <ul class="list-none space-y-2 ml-4">
+                            <li><span class="icon-fallback"><i class="fas fa-server"></i>Apache Tomcat</span></li>
+                            <li><span class="icon-fallback"><i class="fas fa-cloud"></i>AWS</span></li>
+                            <li><span class="icon-fallback"><i class="fab fa-github"></i><span class="fallback-text">GitHub</span> GitHub</span></li>
+                            <li><span class="icon-fallback"><i class="fab fa-docker"></i><span class="fallback-text">Docker</span> Docker</span></li>
+                            <li><span class="icon-fallback"><i class="fas fa-cogs"></i>Kubernetes</span></li>
+                        </ul>
+                    </li>
+                </ul>
+            </section>
 
-        <!-- Skills Section -->
-        <section id="skills" class="mb-12">
-            <h2 class="text-3xl font-bold text-center mb-6">Skills</h2>
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div class="bg-white p-4 shadow rounded text-center">
-                    <p class="text-lg font-semibold">Java 8</p>
-                </div>
-                <div class="bg-white p-4 shadow rounded text-center">
-                    <p class="text-lg font-semibold">Spring Boot</p>
-                </div>
-                <div class="bg-white p-4 shadow rounded text-center">
-                    <p class="text-lg font-semibold">Hibernate</p>
-                </div>
-                <div class="bg-white p-4 shadow rounded text-center">
-                    <p class="text-lg font-semibold">MySQL</p>
-                </div>
-                <div class="bg-white p-4 shadow rounded text-center">
-                    <p class="text-lg font-semibold">HTML</p>
-                </div>
-                <div class="bg-white p-4 shadow rounded text-center">
-                    <p class="text-lg font-semibold">CSS</p>
-                </div>
-                <div class="bg-white p-4 shadow rounded text-center">
-                    <p class="text-lg font-semibold">REST API</p>
-                </div>
-                <div class="bg-white p-4 shadow rounded text-center">
-                    <p class="text-lg font-semibold">Microservices</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Projects Section -->
-        <section id="projects" class="mb-12">
-            <h2 class="text-3xl font-bold text-center mb-6">Projects</h2>
-            <div class="space-y-6">
-                <div class="bg-white p-6 shadow rounded">
-                    <h3 class="text-xl font-bold">National Electronic Funds Transfer</h3>
-                    <p class="text-gray-600">May 2024 - Oct 2024</p>
-                    <p class="mt-2">Designed backend services for fund transfers and implemented secure client-server communication using Java and Spring Boot.</p>
-                </div>
-                <div class="bg-white p-6 shadow rounded">
-                    <h3 class="text-xl font-bold">Alert Monitoring & Notification System</h3>
-                    <p class="text-gray-600">Nov 2023 - Apr 2024</p>
-                    <p class="mt-2">Developed a tracking and notification system using Spring Boot, with a focus on usability and scalability.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Experience Section -->
-        <section id="experience" class="mb-12">
-            <h2 class="text-3xl font-bold text-center mb-6">Experience</h2>
-            <div class="space-y-6">
-                <div class="bg-white p-6 shadow rounded">
-                    <h3 class="text-xl font-bold">Java Developer</h3>
-                    <p class="text-gray-600">Jalgi Technologies Pvt Ltd | Oct 2022 - Dec 2024</p>
-                    <p class="mt-2">Developed and maintained Java-based banking applications remotely.</p>
-                </div>
-                <div class="bg-white p-6 shadow rounded">
-                    <h3 class="text-xl font-bold">Java Developer Intern</h3>
-                    <p class="text-gray-600">Sun Chem (India) | Aug 2021 - Oct 2022</p>
-                    <p class="mt-2">Contributed to secure application design and Java-based projects.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Contact Section -->
-        <section id="contact" class="mb-12">
-            <h2 class="text-3xl font-bold text-center mb-6">Contact Me</h2>
-            <form class="max-w-lg mx-auto bg-white p-6 shadow rounded">
-                <div class="mb-4">
-                    <label for="name" class="block text-gray-700 font-bold">Name</label>
-                    <input type="text" id="name" class="w-full p-2 border rounded">
-                </div>
-                <div class="mb-4">
-                    <label for="email" class="block text-gray-700 font-bold">Email</label>
-                    <input type="email" id="email" class="w-full p-2 border rounded">
-                </div>
-                <div class="mb-4">
-                    <label for="message" class="block text-gray-700 font-bold">Message</label>
-                    <textarea id="message" rows="4" class="w-full p-2 border rounded"></textarea>
-                </div>
-                <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded">Send</button>
-            </form>
-        </section>
-    </main>
-
-    <footer class="bg-gray-800 text-white py-4">
-        <div class="container mx-auto text-center">
-            <p>&copy; 2025 Sneha Singh. All rights reserved.</p>
+            <section class="section-card bg-white shadow-lg rounded-xl p-8" aria-label="Certifications">
+                <h2 class="section-title text-2xl font-bold text-indigo-900 pb-3 mb-4"><i class="fas fa-certificate mr-2"></i>Certifications</h2>
+                <ul class="list-none space-y-3 text-gray-700">
+                    <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>Java Full Stack Developer Course – IBM</li>
+                    <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>AI Tools – ChatGPT</li>
+                    <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>MSCIT – Government Certified</li>
+                    <li class="flex items-start"><i class="fas fa-circle text-xs text-yellow-500 mr-2 mt-2"></i>Member – Drishya Talent Assemble</li>
+                </ul>
+            </section>
         </div>
-    </footer>
+    </div>
 </body>
 </html>
